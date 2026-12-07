@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="BusWatch — Open-Source Repository Bus Factor & Health Auditor. Zero-backend, privacy-first." />
+  <meta name="description" content="BusWatch — Open-Source Repository Bus Factor & Health Auditor. Zero-Backend • Cookieless Analytics." />
   <title>BusWatch — Repo Bus Factor & Health Auditor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -53,7 +53,7 @@
       <div class="flex min-w-0 items-center gap-3">
         <h1 class="truncate text-lg font-semibold tracking-tight text-white sm:text-xl">BusWatch</h1>
         <span class="hidden rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 sm:inline-block">
-          Zero-Backend • Privacy-First
+          Zero-Backend • Cookieless Analytics
         </span>
       </div>
       <div class="flex items-center gap-2 sm:gap-3">
@@ -295,7 +295,7 @@
   </main>
 
   <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-    BusWatch runs entirely in your browser. Requests go only to <span class="mono">api.github.com</span>. No cookies. No analytics.
+    BusWatch runs entirely in your browser. Repository audit data stays client-side — requests go only to <span class="mono">api.github.com</span>. Zero-Backend • Cookieless Analytics.
   </footer>
 
   <div
@@ -306,5 +306,9 @@
   ></div>
 
   <script src="app.js" defer></script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

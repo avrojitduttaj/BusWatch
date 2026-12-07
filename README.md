@@ -3,7 +3,7 @@
 **Zero-backend, privacy-first GitHub repository Bus Factor & maintenance health auditor.**
 
 [![BusWatch](https://img.shields.io/badge/BusWatch-Grade%20A-brightgreen)](https://avrojitduttaj.github.io/buswatch/)
-[![Zero Backend](https://img.shields.io/badge/Architecture-Zero%20Backend-0f172a?labelColor=1e293b)](https://avrojitduttaj.github.io/buswatch/)
+[![Zero-Backend • Cookieless Analytics](https://img.shields.io/badge/Zero--Backend-Cookieless%20Analytics-0f172a?labelColor=1e293b)](https://github.com/avrojitduttaj/BusWatch)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-22c55e?labelColor=14532d)](https://avrojitduttaj.github.io/buswatch/)
 
 **[Live Demo →](https://avrojitduttaj.github.io/buswatch/)**
@@ -88,7 +88,8 @@ BusWatch is intentionally tiny: two static files, no build step, no backend.
 
 **Privacy & security**
 
-- Requests go **only** from the user’s browser → `https://api.github.com` (no proxy, no analytics, no cookies).
+- Repository audit traffic stays **100% client-side**: the browser talks directly to `https://api.github.com` (no audit proxy, no cookies for GitHub data).
+- Optional **Zero-Backend • Cookieless Analytics** via Vercel Web Analytics (`/_vercel/insights/script.js`) — privacy-friendly page metrics only; it never sees your PAT or audit payloads.
 - Optional PAT stored strictly in **`sessionStorage`** under `gh_token` (Save / Clear in the navbar).
 - Untrusted GitHub strings (`description`, owner, repo, contributor `login`) are rendered with **`.textContent`** / DOM APIs — never raw `innerHTML` interpolation.
 
@@ -99,8 +100,8 @@ BusWatch is intentionally tiny: two static files, no build step, no backend.
 ### Run locally
 
 ```bash
-git clone https://github.com/avrojitduttaj/buswatch.git
-cd buswatch
+git clone https://github.com/avrojitduttaj/BusWatch.git
+cd BusWatch
 
 # Option A — any static server (recommended for CORS/module-friendly serving)
 npx serve .
