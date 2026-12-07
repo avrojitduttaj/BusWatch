@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BusWatch — Open-Source Repository Bus Factor & Health Auditor. Zero-backend, privacy-first." />
+  <title>BusWatch — Repo Bus Factor & Health Auditor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .skeleton {
+      background: linear-gradient(90deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    #token-popover[data-open="false"] { display: none; }
+    #toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast[data-visible="false"] {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+  </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-slate-800 focus:px-3 focus:py-2">Skip to content</a>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <h1 class="truncate text-lg font-semibold tracking-tight text-white sm:text-xl">BusWatch</h1>
+        <span class="hidden rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 sm:inline-block">
+          Zero-Backend • Privacy-First
+        </span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="rate-pill" class="mono rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-300 sm:text-xs" title="GitHub API rate limit remaining">
+          GitHub API: —/— left
+        </div>
+        <div class="relative">
+          <button
+            id="token-toggle"
+            type="button"
+            class="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+            aria-expanded="false"
+            aria-controls="token-popover"
+          >
+            API Token
+          </button>
+          <div
+            id="token-popover"
+            data-open="false"
+            role="dialog"
+            aria-label="GitHub API token"
+            class="absolute right-0 mt-2 w-80 rounded-lg border border-slate-700 bg-slate-900 p-4 shadow-xl"
+          >
+            <p class="mb-2 text-xs leading-relaxed text-slate-400">
+              Optional. Stored only in <span class="mono text-slate-300">sessionStorage</span> — cleared when this tab closes. Never sent anywhere except <span class="mono text-slate-300">api.github.com</span>.
+            </p>
+            <label for="token-input" class="mb-1 block text-xs font-medium text-slate-300">Personal Access Token</label>
+            <input
+              id="token-input"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="ghp_…"
+              class="mono mb-3 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500"
+            />
+            <div class="flex gap-2">
+              <button
+                id="token-save"
+                type="button"
+                class="flex-1 rounded bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              >
+                Save Token
+              </button>
+              <button
+                id="token-clear"
+                type="button"
+                class="flex-1 rounded border border-slate-600 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+              >
+                Clear Token
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <!-- Hero / Search -->
+    <section class="mb-8" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="mb-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+        Audit your open-source bus factor
+      </h2>
+      <p class="mb-6 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+        Paste a GitHub repo. BusWatch scores contributor concentration, PR merge speed, commit recency, and issue hygiene — entirely in your browser.
+      </p>
+
+      <form id="audit-form" class="flex flex-col gap-3 sm:flex-row sm:items-stretch" novalidate>
+        <label for="repo-input" class="sr-only">GitHub repository</label>
+        <input
+          id="repo-input"
+          type="text"
+          name="repo"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="owner/repo or github.com/owner/repo"
+          class="mono w-full flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-500"
+        />
+        <button
+          id="audit-btn"
+          type="submit"
+          class="rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Audit Repo
+        </button>
+      </form>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2" aria-label="Sample repositories">
+        <span class="text-xs text-slate-500">Try:</span>
+        <button type="button" class="sample-chip rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:border-slate-500 hover:text-white" data-repo="facebook/react">facebook/react</button>
+        <button type="button" class="sample-chip rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:border-slate-500 hover:text-white" data-repo="shadcn-ui/ui">shadcn-ui/ui</button>
+        <button type="button" class="sample-chip rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:border-slate-500 hover:text-white" data-repo="vercel/next.js">vercel/next.js</button>
+      </div>
+    </section>
+
+    <!-- Error banner -->
+    <div id="error-banner" class="mb-6 hidden rounded-lg border border-red-900/60 bg-red-950/50 px-4 py-3" role="alert">
+      <p id="error-message" class="text-sm text-red-200"></p>
+    </div>
+
+    <!-- Loading skeleton -->
+    <div id="loading" class="mb-8 hidden space-y-4" aria-live="polite" aria-busy="true">
+      <div class="skeleton h-40 rounded-lg border border-slate-800"></div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="skeleton h-28 rounded-lg border border-slate-800"></div>
+        <div class="skeleton h-28 rounded-lg border border-slate-800"></div>
+        <div class="skeleton h-28 rounded-lg border border-slate-800"></div>
+        <div class="skeleton h-28 rounded-lg border border-slate-800"></div>
+      </div>
+      <div class="skeleton h-48 rounded-lg border border-slate-800"></div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="hidden space-y-6">
+      <!-- Repo header card -->
+      <section class="rounded-lg border border-slate-800 bg-slate-900 p-5 sm:p-6" aria-labelledby="repo-title">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0 flex-1">
+            <div class="mb-1 flex flex-wrap items-center gap-2">
+              <h2 id="repo-title" class="mono truncate text-xl font-semibold text-white"></h2>
+            </div>
+            <p id="repo-description" class="mb-3 text-sm text-slate-400"></p>
+            <div class="flex flex-wrap gap-4 text-sm text-slate-300">
+              <span>★ <span id="repo-stars" class="mono font-medium text-white">0</span> stars</span>
+              <span>⑂ <span id="repo-forks" class="mono font-medium text-white">0</span> forks</span>
+              <span>Last push <span id="repo-pushed" class="mono font-medium text-white">—</span></span>
+            </div>
+          </div>
+          <div class="flex shrink-0 flex-col items-start sm:items-end">
+            <div class="flex items-center gap-3">
+              <span class="text-xs uppercase tracking-wide text-slate-500">Health Grade</span>
+              <span id="grade-badge" class="mono inline-flex h-12 w-12 items-center justify-center rounded-lg border-2 text-2xl font-bold">A</span>
+            </div>
+            <p id="grade-score" class="mono mt-2 text-sm font-medium text-slate-200">—/100</p>
+            <p id="grade-label" class="mt-0.5 text-xs text-slate-400"></p>
+          </div>
+        </div>
+
+        <!-- 4-pill breakdown -->
+        <div id="score-breakdown" class="mt-5 grid grid-cols-2 gap-2 border-t border-slate-800 pt-4 lg:grid-cols-4">
+          <div class="rounded border border-slate-800 bg-slate-950/60 px-3 py-2">
+            <p class="text-[10px] uppercase tracking-wide text-slate-500">Bus Factor · 40%</p>
+            <p class="mono text-sm font-semibold text-slate-100"><span id="pill-bus">—</span><span class="text-slate-500">/100</span></p>
+          </div>
+          <div class="rounded border border-slate-800 bg-slate-950/60 px-3 py-2">
+            <p class="text-[10px] uppercase tracking-wide text-slate-500">PR Speed · 30%</p>
+            <p class="mono text-sm font-semibold text-slate-100"><span id="pill-pr">—</span><span class="text-slate-500">/100</span></p>
+          </div>
+          <div class="rounded border border-slate-800 bg-slate-950/60 px-3 py-2">
+            <p class="text-[10px] uppercase tracking-wide text-slate-500">Recency · 20%</p>
+            <p class="mono text-sm font-semibold text-slate-100"><span id="pill-recency">—</span><span class="text-slate-500">/100</span></p>
+          </div>
+          <div class="rounded border border-slate-800 bg-slate-950/60 px-3 py-2">
+            <p class="text-[10px] uppercase tracking-wide text-slate-500">Issue Hygiene · 10%</p>
+            <p class="mono text-sm font-semibold text-slate-100"><span id="pill-issue">—</span><span class="text-slate-500">/100</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metric cards -->
+      <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Health metrics">
+        <article class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Bus Factor Risk</h3>
+          <p id="metric-bus-value" class="mono text-2xl font-semibold text-white">—</p>
+          <p id="metric-bus-detail" class="mt-1 text-xs text-slate-400"></p>
+        </article>
+        <article class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Avg PR Merge Time</h3>
+          <p id="metric-pr-value" class="mono text-2xl font-semibold text-white">—</p>
+          <p id="metric-pr-detail" class="mt-1 text-xs text-slate-400"></p>
+        </article>
+        <article class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Open Issues Ratio</h3>
+          <p id="metric-issues-value" class="mono text-2xl font-semibold text-white">—</p>
+          <p id="metric-issues-detail" class="mt-1 text-xs text-slate-400"></p>
+        </article>
+        <article class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+          <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Commit Velocity</h3>
+          <p id="metric-velocity-value" class="mono text-2xl font-semibold text-white">—</p>
+          <p id="metric-velocity-detail" class="mt-1 text-xs text-slate-400"></p>
+        </article>
+      </section>
+
+      <!-- Top contributors -->
+      <section class="rounded-lg border border-slate-800 bg-slate-900 p-5 sm:p-6" aria-labelledby="contributors-heading">
+        <h3 id="contributors-heading" class="mb-4 text-sm font-semibold text-white">Top 5 Contributors</h3>
+        <ul id="contributors-list" class="space-y-3"></ul>
+      </section>
+
+      <!-- Shareable scorecard -->
+      <section class="rounded-lg border border-slate-800 bg-slate-900 p-5 sm:p-6" aria-labelledby="share-heading">
+        <h3 id="share-heading" class="mb-4 text-sm font-semibold text-white">Shareable Scorecard</h3>
+
+        <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <img id="badge-preview" alt="BusWatch grade badge" class="h-5" src="" />
+            <span class="mono text-xs text-slate-500">shields.io preview</span>
+          </div>
+          <button
+            id="copy-badge-btn"
+            type="button"
+            class="rounded border border-slate-600 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+          >
+            Copy README Badge
+          </button>
+        </div>
+
+        <label for="share-post" class="mb-1 block text-xs font-medium text-slate-400">Post preview</label>
+        <textarea
+          id="share-post"
+          readonly
+          rows="3"
+          class="mb-4 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:outline-none"
+        ></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="share-x-btn"
+            type="button"
+            class="rounded bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400"
+          >
+            Share on X
+          </button>
+          <button
+            id="share-linkedin-btn"
+            type="button"
+            class="rounded border border-slate-600 bg-slate-950 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+          >
+            Share on LinkedIn
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="rounded-lg border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
+      <p class="text-sm text-slate-400">Enter a repository above or pick a sample to run your first audit.</p>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    BusWatch runs entirely in your browser. Requests go only to <span class="mono">api.github.com</span>. No cookies. No analytics.
+  </footer>
+
+  <div
+    id="toast"
+    data-visible="false"
+    role="status"
+    class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm text-slate-100 shadow-lg"
+  ></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
