@@ -114,24 +114,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Paste a repo URL, press **Enter** / **Audit Repo**, or click a sample chip (`facebook/react`, `shadcn-ui/ui`, `vercel/next.js`).
 
-### Deploy on GitHub Pages
 
-1. Push `index.html`, `app.js`, and `README.md` to the default branch of your repo.
-2. GitHub → **Settings** → **Pages** → Source: **Deploy from a branch**.
-3. Choose branch `main` (or `gh-pages`) and folder `/` (root) → **Save**.
-4. Site will be available at:
-
-   `https://<your-username>.github.io/<repo-name>/`
-
-   Placeholder for this project: **[https://avrojitduttaj.github.io/buswatch/](https://avrojitduttaj.github.io/buswatch/)**
-
-### Optional: raise rate limits
-
-1. Create a classic or fine-grained GitHub PAT with public repo **Contents** + **Metadata** read.
-2. In BusWatch → **API Token** → paste → **Save Token**.
-3. **Clear Token** removes it from `sessionStorage` immediately.
-
----
 
 ## Project layout
 
